@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useLocation, useParams } from 'wouter';
 import { getProject, getEntriesByProject, getProjectStats, deleteEntry, type Project, type EquipmentEntry, type EquipmentType, EQUIPMENT_LABELS } from '@/lib/db';
-import { ArrowLeft, Plus, FileSpreadsheet, Trash2, ChevronRight, Camera, ClipboardList } from 'lucide-react';
+import { ArrowLeft, Plus, FileSpreadsheet, Trash2, ChevronRight, Camera, ClipboardList, Search, X, Filter } from 'lucide-react';
 
 const EQUIPMENT_ICONS: Record<string, string> = {
   SWITCHGEAR: 'SG',
@@ -27,6 +27,8 @@ export default function ProjectDetail() {
   const [stats, setStats] = useState<Record<EquipmentType, number> | null>(null);
   const [activeTab, setActiveTab] = useState<'entries' | 'add'>('entries');
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [typeFilter, setTypeFilter] = useState<EquipmentType | ''>('');
 
   useEffect(() => {
     loadData();
@@ -65,6 +67,19 @@ export default function ProjectDetail() {
 
   const totalEntries = entries.length;
   const totalPhotos = entries.reduce((sum, e) => sum + e.photos.length, 0);
+
+  const filteredEntries = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return entries.filter((entry) => {
+      const matchType = !typeFilter || entry.type === typeFilter;
+      if (!matchType) return false;
+      if (!q) return true;
+      const name = (entry.data['name'] || '').toLowerCase();
+      const fedFrom = (entry.data['fedFrom'] || entry.data['fedFromN'] || '').toLowerCase();
+      const typeLabel = EQUIPMENT_LABELS[entry.type].toLowerCase();
+      return name.includes(q) || fedFrom.includes(q) || typeLabel.includes(q);
+    });
+  }, [entries, search, typeFilter]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -114,6 +129,44 @@ export default function ProjectDetail() {
       <main className="max-w-5xl mx-auto px-4 py-6">
         {activeTab === 'entries' && (
           <>
+            <div className="flex gap-2 mb-4">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search by name, type, or fed from..."
+                  className="w-full pl-9 pr-9 py-2.5 rounded-xl border border-input bg-card text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
+                />
+                {search && (
+                  <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+              <div className="relative">
+                <select
+                  value={typeFilter}
+                  onChange={(e) => setTypeFilter(e.target.value as EquipmentType | '')}
+                  className="pl-3 pr-8 py-2.5 rounded-xl border border-input bg-card text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all appearance-none cursor-pointer"
+                >
+                  <option value="">All Types</option>
+                  {(Object.keys(EQUIPMENT_LABELS) as EquipmentType[]).map((t) => (
+                    <option key={t} value={t}>{EQUIPMENT_LABELS[t]}</option>
+                  ))}
+                </select>
+                <Filter className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
+              </div>
+            </div>
+            {(search || typeFilter) && (
+              <p className="text-xs text-muted-foreground mb-3">
+                {filteredEntries.length} of {totalEntries} entries shown
+                {(search || typeFilter) && (
+                  <button onClick={() => { setSearch(''); setTypeFilter(''); }} className="ml-2 text-primary hover:underline">Clear filters</button>
+                )}
+              </p>
+            )}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
               <div className="bg-card rounded-xl border border-border p-4 text-center">
                 <div className="text-2xl font-bold text-primary">{totalEntries}</div>
@@ -147,9 +200,20 @@ export default function ProjectDetail() {
                   Add Equipment
                 </button>
               </div>
+            ) : filteredEntries.length === 0 ? (
+              <div className="text-center py-12">
+                <div className="w-12 h-12 rounded-2xl bg-muted flex items-center justify-center mx-auto mb-3">
+                  <Search className="w-6 h-6 text-muted-foreground" />
+                </div>
+                <h3 className="text-sm font-semibold text-foreground mb-1">No results found</h3>
+                <p className="text-xs text-muted-foreground mb-3">Try a different search term or filter.</p>
+                <button onClick={() => { setSearch(''); setTypeFilter(''); }} className="text-sm text-primary hover:underline">
+                  Clear filters
+                </button>
+              </div>
             ) : (
               <div className="space-y-2">
-                {entries.map((entry) => (
+                {filteredEntries.map((entry) => (
                   <div
                     key={entry.id}
                     className="group bg-card rounded-xl border border-border p-4 flex items-center gap-4 hover:shadow-sm transition-all cursor-pointer"

@@ -62,6 +62,8 @@ const MAIN_BREAKER_FIELDS = (sectionLabel: string): FieldDef[] => [
 const ARC_FLASH_FIELDS: FieldDef[] = [
   { name: 'arcFlashLabel', label: 'Arc Flash Label Available?', required: true, type: 'dropdown', options: ['Yes', 'No'], section: 'Previous Arc Flash Data' },
   { name: 'equipmentNameAsPerLabel', label: 'Equipment Name As per Label', required: false, type: 'text', section: 'Previous Arc Flash Data', condition: { field: 'arcFlashLabel', value: 'Yes' } },
+  { name: 'arcFlashLabelsRequired', label: 'How Many Arc Flash Labels Required?', required: false, type: 'number', section: 'Arc Flash Label Requirements' },
+  { name: 'genericArcFlashLabelsRequired', label: 'How Many Generic Arc Flash Labels Required?', required: false, type: 'number', section: 'Arc Flash Label Requirements' },
 ];
 
 const REMARKS_FIELD: FieldDef = {

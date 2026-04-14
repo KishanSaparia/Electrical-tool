@@ -128,6 +128,15 @@ export default function EquipmentForm() {
                           <option key={opt} value={opt}>{opt}</option>
                         ))}
                       </select>
+                    ) : field.type === 'number' ? (
+                      <input
+                        type="number"
+                        min="0"
+                        value={data[field.name] || ''}
+                        onChange={(e) => handleChange(field.name, e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
+                        placeholder="0"
+                      />
                     ) : (
                       <input
                         type="text"

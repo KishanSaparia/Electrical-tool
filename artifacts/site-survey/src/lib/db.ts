@@ -3,6 +3,7 @@ import { get, set, del, keys, entries } from 'idb-keyval';
 export interface Project {
   id: string;
   name: string;
+  surveyName: string;
   location: string;
   client: string;
   date: string;

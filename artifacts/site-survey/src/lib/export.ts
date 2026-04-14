@@ -45,6 +45,7 @@ export async function exportProject(projectId: string): Promise<void> {
 
   const summaryData = [
     ['Project Name', project.name],
+    ['Survey Name / ID', project.surveyName || ''],
     ['Location', project.location],
     ['Client', project.client],
     ['Date', project.date],
@@ -71,14 +72,15 @@ export async function exportProject(projectId: string): Promise<void> {
   if (photosFolder) {
     for (const entry of entries) {
       const eqLabel = EQUIPMENT_LABELS[entry.type];
-      const entryName = entry.data['name'] || entry.id;
-      const entryFolder = photosFolder.folder(`${eqLabel}/${entryName}`);
+      const entryName = (entry.data['name'] || entry.id).replace(/[/\\?%*:|"<>]/g, '-');
+      const entryFolder = photosFolder.folder(`${eqLabel}`);
       if (entryFolder) {
         for (let i = 0; i < entry.photos.length; i++) {
           const blob = await getPhoto(entry.photos[i]);
           if (blob) {
             const ext = blob.type.includes('png') ? 'png' : 'jpg';
-            entryFolder.file(`photo_${i + 1}.${ext}`, blob);
+            const paddedIndex = String(i + 1).padStart(2, '0');
+            entryFolder.file(`${entryName}_${paddedIndex}.${ext}`, blob);
           }
         }
       }

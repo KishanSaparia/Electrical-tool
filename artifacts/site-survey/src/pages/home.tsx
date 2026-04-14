@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { getProjects, createProject, deleteProject, type Project } from '@/lib/db';
-import { Plus, FolderOpen, Trash2, MapPin, User, Calendar, Zap } from 'lucide-react';
+import { Plus, FolderOpen, Trash2, MapPin, User, Calendar, Zap, Search, FileText } from 'lucide-react';
 
 export default function Home() {
   const [, navigate] = useLocation();
   const [projects, setProjects] = useState<Project[]>([]);
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({ name: '', location: '', client: '', date: new Date().toISOString().split('T')[0] });
+  const [form, setForm] = useState({ name: '', surveyName: '', location: '', client: '', date: new Date().toISOString().split('T')[0] });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -24,7 +24,7 @@ export default function Home() {
   async function handleCreate() {
     if (!form.name.trim()) return;
     await createProject(form);
-    setForm({ name: '', location: '', client: '', date: new Date().toISOString().split('T')[0] });
+    setForm({ name: '', surveyName: '', location: '', client: '', date: new Date().toISOString().split('T')[0] });
     setShowForm(false);
     await loadProjects();
   }
@@ -71,6 +71,16 @@ export default function Home() {
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
                   placeholder="e.g. Building A Survey"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-1.5">Survey Name / ID</label>
+                <input
+                  type="text"
+                  value={form.surveyName}
+                  onChange={(e) => setForm({ ...form, surveyName: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
+                  placeholder="e.g. SRV-2024-001"
                 />
               </div>
               <div>
@@ -158,6 +168,12 @@ export default function Home() {
                 </div>
                 <h3 className="font-semibold text-foreground text-base mb-2 pr-8">{p.name}</h3>
                 <div className="space-y-1.5">
+                  {p.surveyName && (
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <FileText className="w-3.5 h-3.5" />
+                      <span className="font-medium text-primary">{p.surveyName}</span>
+                    </div>
+                  )}
                   {p.location && (
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       <MapPin className="w-3.5 h-3.5" />
