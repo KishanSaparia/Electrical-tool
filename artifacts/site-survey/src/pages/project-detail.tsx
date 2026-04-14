@@ -55,19 +55,6 @@ export default function ProjectDetail() {
     await loadData();
   }
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin" />
-      </div>
-    );
-  }
-
-  if (!project) return null;
-
-  const totalEntries = entries.length;
-  const totalPhotos = entries.reduce((sum, e) => sum + e.photos.length, 0);
-
   const filteredEntries = useMemo(() => {
     const q = search.trim().toLowerCase();
     return entries.filter((entry) => {
@@ -80,6 +67,19 @@ export default function ProjectDetail() {
       return name.includes(q) || fedFrom.includes(q) || typeLabel.includes(q);
     });
   }, [entries, search, typeFilter]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!project) return null;
+
+  const totalEntries = entries.length;
+  const totalPhotos = entries.reduce((sum, e) => sum + e.photos.length, 0);
 
   return (
     <div className="min-h-screen bg-background">
